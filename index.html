@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ninja Shadow - Melee Action 2D Platformer with RPG Upgrades and Stage Progression.">
+    <title>Ninja Shadow | Master of the Blade</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- ===== OVERLAYS ===== -->
+    <div id="loading-overlay" class="overlay">
+        <div class="loader">
+            <div class="loader-ring"></div>
+            <span>LOADING SCROLLS...</span>
+        </div>
+    </div>
+
+    <!-- ===== MAIN MENU SCREEN ===== -->
+    <div id="menu-screen" class="screen active">
+        <div class="menu-bg"></div>
+        <div class="menu-content">
+            <div class="title-container">
+                <h1 class="game-title">
+                    <span class="title-line">NINJA</span>
+                    <span class="title-sub">SHADOW</span>
+                </h1>
+                <div class="title-glow"></div>
+            </div>
+            
+            <div class="menu-buttons">
+                <button class="menu-btn primary" onclick="startGame()">
+                    <span class="btn-text">▶ START MISSION</span>
+                </button>
+                <button class="menu-btn" onclick="openShopMenu()">
+                    <span class="btn-text">🛒 ARMORY</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('controls-screen')">
+                    <span class="btn-text">⌨ CONTROLS</span>
+                </button>
+            </div>
+            
+            <div class="menu-footer">
+                <div class="footer-hint">PRESS [ENTER] TO PLAY</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CONTROLS SCREEN ===== -->
+    <div id="controls-screen" class="screen">
+        <div class="glass-panel">
+            <h2>CONTROLS</h2>
+            <div class="controls-grid">
+                <div class="control-row"><span>A/D / ←→</span><span>MOVE</span></div>
+                <div class="control-row"><span>W / ↑</span><span>JUMP</span></div>
+                <div class="control-row"><span>S / ↓</span><span>CROUCH</span></div>
+                <div class="control-row"><span>J</span><span>ATTACK (COMBO)</span></div>
+                <div class="control-row"><span>K</span><span>SPIN ATTACK</span></div>
+                <div class="control-row"><span>L</span><span>DASH STAB</span></div>
+                <div class="control-row"><span>U</span><span>SWORD WAVE</span></div>
+                <div class="control-row"><span>S+J (Air)</span><span>DOWNWARD STRIKE</span></div>
+                <div class="control-row"><span>SHIFT</span><span>DASH</span></div>
+            </div>
+            <button class="menu-btn small" onclick="showScreen('menu-screen')">BACK</button>
+        </div>
+    </div>
+
+    <!-- ===== GAME SCREEN ===== -->
+    <div id="game-screen" class="screen">
+        <!-- HUD -->
+        <div id="hud">
+            <div class="hud-left">
+                <div class="hud-stat hp-stat">
+                    <div class="stat-label">VITALITY</div>
+                    <div class="bar-bg">
+                        <div id="hp-bar" class="bar-fill"></div>
+                    </div>
+                </div>
+                <div class="hud-stat">
+                    <div class="stat-label">LIVES</div>
+                    <div id="lives-display" class="lives-container"></div>
+                </div>
+            </div>
+
+            <div class="hud-center">
+                <div class="skill-slots">
+                    <div class="skill-slot">
+                        <span class="skill-key">K</span>
+                        <div class="skill-cd" id="cd-skill1"></div>
+                        <div class="skill-icon">🌀</div>
+                    </div>
+                    <div class="skill-slot">
+                        <span class="skill-key">L</span>
+                        <div class="skill-cd" id="cd-skill2"></div>
+                        <div class="skill-icon">⚡</div>
+                    </div>
+                    <div class="skill-slot">
+                        <span class="skill-key">U</span>
+                        <div class="skill-cd" id="cd-skill3"></div>
+                        <div class="skill-icon">🌊</div>
+                    </div>
+                    <div class="skill-slot">
+                        <span class="skill-key">SFT</span>
+                        <div class="skill-cd" id="cd-dash"></div>
+                        <div class="skill-icon">💨</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-right">
+                <div class="hud-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">GOLD</span>
+                        <span id="gold-display" class="meta-value">0</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">STAGE</span>
+                        <span id="level-display" class="meta-value">1 / 5</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Pause -->
+        <div id="pause-overlay" class="overlay hidden">
+            <div class="glass-panel">
+                <h2>PAUSED</h2>
+                <button class="menu-btn" onclick="pauseGame()">RESUME</button>
+                <button class="menu-btn danger" onclick="showScreen('menu-screen')">QUIT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SHOP SCREEN ===== -->
+    <div id="shop-screen" class="screen">
+        <div class="glass-panel shop">
+            <h2>SHADOW ARMORY</h2>
+            <div class="shop-gold-display">GOLD: <span id="shop-gold">0</span></div>
+            <div class="shop-grid">
+                <div class="shop-item" onclick="buyUpgrade('dmg')">
+                    <div class="shop-icon">⚔️</div>
+                    <div class="shop-name">SHARPEN BLADE</div>
+                    <div class="shop-desc">Increase damage by 20%</div>
+                    <div class="shop-cost">200G</div>
+                </div>
+                <div class="shop-item" onclick="buyUpgrade('hp')">
+                    <div class="shop-icon">🛡️</div>
+                    <div class="shop-name">IRON VEST</div>
+                    <div class="shop-desc">+20 Max Health</div>
+                    <div class="shop-cost">150G</div>
+                </div>
+                <div class="shop-item" onclick="buyUpgrade('speed')">
+                    <div class="shop-icon">👟</div>
+                    <div class="shop-name">WIND BOOTS</div>
+                    <div class="shop-desc">+0.5 Movement Speed</div>
+                    <div class="shop-cost">150G</div>
+                </div>
+                <div class="shop-item" onclick="buyUpgrade('cd')">
+                    <div class="shop-icon">🧘</div>
+                    <div class="shop-name">FOCUS</div>
+                    <div class="shop-desc">-30% Skill Cooldown</div>
+                    <div class="shop-cost">200G</div>
+                </div>
+            </div>
+            <div class="shop-footer">
+                <button id="shop-exit-btn" class="menu-btn primary" onclick="nextLevel()">NEXT STAGE ▶</button>
+                <button class="menu-btn" onclick="showScreen('menu-screen')">BACK TO MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RESULTS SCREEN ===== -->
+    <div id="gameover-screen" class="screen">
+        <div class="glass-panel results">
+            <h2 id="result-title">MISSION FAILED</h2>
+            <div class="stats-box">
+                <div class="stat-line"><span>GOLD</span><span id="final-gold">0</span></div>
+                <div class="stat-line"><span>ENEMIES</span><span id="final-kills">0</span></div>
+                <div class="stat-line"><span>MAX STAGE</span><span id="final-waves">0</span></div>
+            </div>
+            <button class="menu-btn primary" onclick="startGame()">TRY AGAIN</button>
+            <button class="menu-btn" onclick="showScreen('menu-screen')">MENU</button>
+        </div>
+    </div>
+
+    <script src="map.js"></script>
+    <script src="utils.js"></script>
+    <script src="entities.js"></script>
+    <script src="enemy.js"></script>
+    <script src="bullet.js"></script>
+
+    <script src="weapon.js"></script>
+    <script src="player.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
+
